@@ -240,8 +240,9 @@ class Game {
     constructor() {
         this.STATES = {
             'LOADING': 'loading',
-            'PLAYING': 'playing',
+            'WELCOME': 'welcome',
             'READY': 'ready',
+            'PLAYING': 'playing',
             'ENDED': 'ended',
             'RESETTING': 'resetting'
         };
@@ -251,6 +252,7 @@ class Game {
         this.stage = new Stage();
         this.mainContainer = document.getElementById('container');
         this.scoreContainer = document.getElementById('score');
+        this.welcomeButton = document.getElementById('welcome-button');
         this.startButton = document.getElementById('start-button');
         this.instructions = document.getElementById('instructions');
         this.playerNameInput = document.getElementById('player-name');
@@ -265,10 +267,7 @@ class Game {
         this.stage.add(this.choppedBlocks);
         this.addBlock();
         this.tick();
-        this.updateState(this.STATES.READY);
-        
-        // Mostrar ranking inicial
-        leaderboard.renderTable('ranking-table');
+        this.updateState(this.STATES.WELCOME);
         
         // Eventos
         document.addEventListener('keydown', e => {
@@ -304,6 +303,9 @@ class Game {
     }
     onAction() {
         switch (this.state) {
+            case this.STATES.WELCOME:
+                this.showNameScreen();
+                break;
             case this.STATES.READY:
                 this.startGame();
                 break;
@@ -314,6 +316,11 @@ class Game {
                 this.restartGame();
                 break;
         }
+    }
+    showNameScreen() {
+        // Mostrar pantalla con nombre y ranking
+        leaderboard.renderTable('ranking-table');
+        this.updateState(this.STATES.READY);
     }
     startGame() {
         if (this.state != this.STATES.PLAYING) {
@@ -343,7 +350,7 @@ class Game {
         leaderboard.renderTable('ranking-table');
         
         setTimeout(() => {
-            this.updateState(this.STATES.READY);
+            this.updateState(this.STATES.WELCOME);
         }, cameraMoveSpeed * 1000);
     }
     placeBlock() {

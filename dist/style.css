@@ -24,6 +24,7 @@ html, body {
   transition: transform 0.5s ease;
   color: #333344;
   transform: translatey(-200px) scale(1);
+  z-index: 10;
 }
 #container #game {
   position: absolute;
@@ -31,6 +32,7 @@ html, body {
   right: 0;
   bottom: 0;
   left: 0;
+  z-index: 1;
 }
 
 /* Game Over Screen */
@@ -45,6 +47,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 20px;
+  z-index: 100;
 }
 #container .game-over * {
   transition: opacity 0.5s ease, transform 0.5s ease;
@@ -82,7 +85,50 @@ html, body {
   margin-top: 30px;
 }
 
-/* Game Ready Screen */
+/* Game Welcome Screen (Primera pantalla) */
+#container .game-welcome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 15%;
+  gap: 80px;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+#container .game-welcome #game-title-welcome {
+  font-size: 72px;
+  color: #333344;
+  margin: 0;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0;
+  transform: translatey(-50px);
+}
+#container .game-welcome #welcome-button {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0;
+  transform: translatey(-50px);
+  border: 3px solid #333344;
+  padding: 30px 80px;
+  background-color: transparent;
+  color: #333344;
+  font-size: 48px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-family: "Comfortaa", cursive;
+}
+#container .game-welcome #welcome-button:hover {
+  background-color: rgba(51, 51, 68, 0.1);
+}
+
+/* Game Ready Screen (Segunda pantalla: Nombre + Ranking) */
 #container .game-ready {
   position: absolute;
   top: 0;
@@ -96,6 +142,10 @@ html, body {
   gap: 40px;
   padding: 50px 0;
   box-sizing: border-box;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
 }
 #container .game-ready #game-title {
   font-size: 72px;
@@ -213,6 +263,7 @@ html, body {
   transition: opacity 0.5s ease, transform 0.5s ease;
   opacity: 0;
   font-size: 28px;
+  z-index: 10;
 }
 #container #instructions.hide {
   opacity: 0 !important;
@@ -223,12 +274,37 @@ html, body {
 #container.playing #instructions {
   opacity: 1;
 }
+#container.welcome .game-welcome {
+  opacity: 1;
+  pointer-events: auto;
+}
+#container.welcome .game-welcome #game-title-welcome,
+#container.welcome .game-welcome #welcome-button {
+  opacity: 1;
+  transform: translatey(0);
+}
+#container.ready .game-welcome {
+  opacity: 0;
+  pointer-events: none;
+}
+#container.ready .game-ready {
+  opacity: 1;
+  pointer-events: auto;
+}
+#container.playing .game-welcome,
+#container.ended .game-welcome {
+  display: none;
+}
 #container.ready .game-ready #game-title,
 #container.ready .game-ready #name-input-container,
 #container.ready .game-ready #leaderboard,
 #container.ready .game-ready #start-button {
   opacity: 1;
   transform: translatey(0);
+}
+#container.playing .game-ready,
+#container.ended .game-ready {
+  display: none;
 }
 #container.ended #score {
   transform: translatey(6vh) scale(1.5);
