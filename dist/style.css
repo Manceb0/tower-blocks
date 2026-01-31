@@ -32,6 +32,8 @@ html, body {
   bottom: 0;
   left: 0;
 }
+
+/* Game Over Screen */
 #container .game-over {
   position: absolute;
   top: 0;
@@ -42,6 +44,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 20px;
 }
 #container .game-over * {
   transition: opacity 0.5s ease, transform 0.5s ease;
@@ -52,8 +55,34 @@ html, body {
 #container .game-over h2 {
   margin: 0;
   padding: 0;
-  font-size: 40px;
+  font-size: 60px;
 }
+#container .game-over #final-score-text {
+  font-size: 36px;
+  margin: 10px 0;
+}
+#container .game-over #ranking-position {
+  font-size: 32px;
+  font-weight: bold;
+  color: #e67e22;
+}
+#container .game-over #leaderboard-end {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 30px 50px;
+  margin: 20px 0;
+}
+#container .game-over #leaderboard-end h3 {
+  margin: 0 0 20px 0;
+  font-size: 32px;
+  text-align: center;
+}
+#container .game-over .restart-text {
+  font-size: 24px;
+  margin-top: 30px;
+}
+
+/* Game Ready Screen */
 #container .game-ready {
   position: absolute;
   top: 0;
@@ -63,18 +92,118 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-around;
+  justify-content: center;
+  gap: 40px;
+  padding: 50px 0;
+  box-sizing: border-box;
+}
+#container .game-ready #game-title {
+  font-size: 72px;
+  color: #333344;
+  margin: 0;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0;
+  transform: translatey(-50px);
+}
+#container .game-ready #name-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0;
+  transform: translatey(-50px);
+}
+#container .game-ready #name-input-container label {
+  font-size: 32px;
+  color: #333344;
+}
+#container .game-ready #player-name {
+  font-family: "Comfortaa", cursive;
+  font-size: 36px;
+  padding: 20px 40px;
+  border: 3px solid #333344;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.5);
+  color: #333344;
+  text-align: center;
+  outline: none;
+  width: 400px;
+}
+#container .game-ready #player-name::placeholder {
+  color: #999;
+}
+#container .game-ready #player-name:focus {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: #e67e22;
+}
+#container .game-ready #leaderboard {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 30px 60px;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  opacity: 0;
+  transform: translatey(-50px);
+}
+#container .game-ready #leaderboard h3 {
+  margin: 0 0 25px 0;
+  font-size: 36px;
+  color: #333344;
+  text-align: center;
 }
 #container .game-ready #start-button {
   transition: opacity 0.5s ease, transform 0.5s ease;
   opacity: 0;
   transform: translatey(-50px);
   border: 3px solid #333344;
-  padding: 10px 20px;
+  padding: 25px 60px;
   background-color: transparent;
   color: #333344;
-  font-size: 30px;
+  font-size: 40px;
+  border-radius: 15px;
+  cursor: pointer;
 }
+#container .game-ready #start-button:hover {
+  background-color: rgba(51, 51, 68, 0.1);
+}
+
+/* Ranking Tables */
+#ranking-table, #ranking-table-end {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 28px;
+}
+#ranking-table tr, #ranking-table-end tr {
+  border-bottom: 2px solid rgba(51, 51, 68, 0.2);
+}
+#ranking-table tr:last-child, #ranking-table-end tr:last-child {
+  border-bottom: none;
+}
+#ranking-table td, #ranking-table-end td {
+  padding: 15px 20px;
+  color: #333344;
+}
+#ranking-table td:first-child, #ranking-table-end td:first-child {
+  font-weight: bold;
+  width: 60px;
+}
+#ranking-table td:last-child, #ranking-table-end td:last-child {
+  text-align: right;
+  font-weight: bold;
+}
+#ranking-table tr.gold td:first-child, #ranking-table-end tr.gold td:first-child {
+  color: #f1c40f;
+}
+#ranking-table tr.silver td:first-child, #ranking-table-end tr.silver td:first-child {
+  color: #95a5a6;
+}
+#ranking-table tr.bronze td:first-child, #ranking-table-end tr.bronze td:first-child {
+  color: #cd6133;
+}
+#ranking-table tr.current-player, #ranking-table-end tr.current-player {
+  background: rgba(230, 126, 34, 0.3);
+}
+
 #container #instructions {
   position: absolute;
   width: 100%;
@@ -83,6 +212,7 @@ html, body {
   text-align: center;
   transition: opacity 0.5s ease, transform 0.5s ease;
   opacity: 0;
+  font-size: 28px;
 }
 #container #instructions.hide {
   opacity: 0 !important;
@@ -93,6 +223,9 @@ html, body {
 #container.playing #instructions {
   opacity: 1;
 }
+#container.ready .game-ready #game-title,
+#container.ready .game-ready #name-input-container,
+#container.ready .game-ready #leaderboard,
 #container.ready .game-ready #start-button {
   opacity: 1;
   transform: translatey(0);
@@ -106,4 +239,7 @@ html, body {
 }
 #container.ended .game-over p {
   transition-delay: 0.3s;
+}
+#container.ended .game-over #leaderboard-end {
+  transition-delay: 0.5s;
 }

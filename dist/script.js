@@ -5,6 +5,76 @@ console.clear();
 const SCREEN_WIDTH = 1080;
 const SCREEN_HEIGHT = 1920;
 
+// Sistema de Ranking
+class Leaderboard {
+    constructor() {
+        this.storageKey = 'towerBlocksLeaderboard';
+        this.maxEntries = 5;
+    }
+    
+    getScores() {
+        const data = localStorage.getItem(this.storageKey);
+        return data ? JSON.parse(data) : [];
+    }
+    
+    saveScore(name, score) {
+        const scores = this.getScores();
+        scores.push({ name: name || 'Anónimo', score: score, date: Date.now() });
+        scores.sort((a, b) => b.score - a.score);
+        const topScores = scores.slice(0, this.maxEntries);
+        localStorage.setItem(this.storageKey, JSON.stringify(topScores));
+        return this.getPosition(score);
+    }
+    
+    getPosition(score) {
+        const scores = this.getScores();
+        for (let i = 0; i < scores.length; i++) {
+            if (scores[i].score <= score) {
+                return i + 1;
+            }
+        }
+        return scores.length + 1;
+    }
+    
+    renderTable(tableId, highlightScore = null) {
+        const scores = this.getScores();
+        const tbody = document.querySelector(`#${tableId} tbody`);
+        tbody.innerHTML = '';
+        
+        if (scores.length === 0) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="3" style="text-align:center;">Sin puntuaciones aún</td>';
+            tbody.appendChild(row);
+            return;
+        }
+        
+        scores.forEach((entry, index) => {
+            const row = document.createElement('tr');
+            
+            // Agregar clases para medallas
+            if (index === 0) row.classList.add('gold');
+            else if (index === 1) row.classList.add('silver');
+            else if (index === 2) row.classList.add('bronze');
+            
+            // Resaltar puntuación actual
+            if (highlightScore !== null && entry.score === highlightScore) {
+                row.classList.add('current-player');
+            }
+            
+            const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}°`;
+            
+            row.innerHTML = `
+                <td>${medal}</td>
+                <td>${entry.name}</td>
+                <td>${entry.score}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+}
+
+const leaderboard = new Leaderboard();
+
 class Stage {
     constructor() {
         // container
@@ -177,11 +247,15 @@ class Game {
         };
         this.blocks = [];
         this.state = this.STATES.LOADING;
+        this.playerName = '';
         this.stage = new Stage();
         this.mainContainer = document.getElementById('container');
         this.scoreContainer = document.getElementById('score');
         this.startButton = document.getElementById('start-button');
         this.instructions = document.getElementById('instructions');
+        this.playerNameInput = document.getElementById('player-name');
+        this.finalScoreText = document.getElementById('final-score-text');
+        this.rankingPosition = document.getElementById('ranking-position');
         this.scoreContainer.innerHTML = '0';
         this.newBlocks = new THREE.Group();
         this.placedBlocks = new THREE.Group();
@@ -192,16 +266,34 @@ class Game {
         this.addBlock();
         this.tick();
         this.updateState(this.STATES.READY);
+        
+        // Mostrar ranking inicial
+        leaderboard.renderTable('ranking-table');
+        
+        // Eventos
         document.addEventListener('keydown', e => {
-            if (e.keyCode == 32)
+            if (e.keyCode == 32 && document.activeElement !== this.playerNameInput)
                 this.onAction();
         });
+        
+        // Prevenir que click en input inicie el juego
+        this.playerNameInput.addEventListener('click', e => {
+            e.stopPropagation();
+        });
+        this.playerNameInput.addEventListener('touchstart', e => {
+            e.stopPropagation();
+        });
+        
         document.addEventListener('click', e => {
-            this.onAction();
+            if (e.target !== this.playerNameInput) {
+                this.onAction();
+            }
         });
         document.addEventListener('touchstart', e => {
-            e.preventDefault();
-            this.onAction();
+            if (e.target !== this.playerNameInput) {
+                e.preventDefault();
+                this.onAction();
+            }
         }, { passive: false });
     }
     updateState(newState) {
@@ -225,6 +317,8 @@ class Game {
     }
     startGame() {
         if (this.state != this.STATES.PLAYING) {
+            // Obtener nombre del jugador
+            this.playerName = this.playerNameInput.value.trim() || 'Anónimo';
             this.scoreContainer.innerHTML = '0';
             this.updateState(this.STATES.PLAYING);
             this.addBlock();
@@ -244,8 +338,12 @@ class Game {
         let countdown = { value: this.blocks.length - 1 };
         TweenLite.to(countdown, cameraMoveSpeed, { value: 0, onUpdate: () => { this.scoreContainer.innerHTML = String(Math.round(countdown.value)); } });
         this.blocks = this.blocks.slice(0, 1);
+        
+        // Actualizar ranking en pantalla inicial
+        leaderboard.renderTable('ranking-table');
+        
         setTimeout(() => {
-            this.startGame();
+            this.updateState(this.STATES.READY);
         }, cameraMoveSpeed * 1000);
     }
     placeBlock() {
@@ -289,6 +387,32 @@ class Game {
             this.instructions.classList.add('hide');
     }
     endGame() {
+        const finalScore = this.blocks.length - 1;
+        
+        // Guardar puntuación
+        const position = leaderboard.saveScore(this.playerName, finalScore);
+        
+        // Mostrar puntuación final
+        this.finalScoreText.textContent = `Puntuación: ${finalScore}`;
+        
+        // Mostrar posición
+        if (position <= 5) {
+            const positionText = position === 1 ? '¡1er Lugar!' : 
+                                 position === 2 ? '¡2do Lugar!' : 
+                                 position === 3 ? '¡3er Lugar!' : 
+                                 `${position}° Lugar`;
+            this.rankingPosition.textContent = positionText;
+            this.rankingPosition.style.color = position === 1 ? '#f1c40f' : 
+                                                position === 2 ? '#95a5a6' : 
+                                                position === 3 ? '#cd6133' : '#e67e22';
+        } else {
+            this.rankingPosition.textContent = `Quedaste en el lugar ${position}`;
+            this.rankingPosition.style.color = '#333344';
+        }
+        
+        // Renderizar tabla con puntuación resaltada
+        leaderboard.renderTable('ranking-table-end', finalScore);
+        
         this.updateState(this.STATES.ENDED);
     }
     tick() {

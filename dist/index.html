@@ -13,14 +13,35 @@
       <div id="game"></div>
       <div id="score">0</div>
       <div id="instructions">Toca la pantalla para colocar el bloque</div>
+      
+      <!-- Pantalla de Game Over con ranking -->
       <div class="game-over">
         <h2>Fin del Juego</h2>
-        <p>¡Lo hiciste genial!</p>
-        <p>Toca para jugar de nuevo</p>
+        <p id="final-score-text">Puntuación: 0</p>
+        <p id="ranking-position"></p>
+        <div id="leaderboard-end">
+          <h3>Mejores Puntuaciones</h3>
+          <table id="ranking-table-end">
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="restart-text">Toca para jugar de nuevo</p>
       </div>
+      
+      <!-- Pantalla inicial con nombre y ranking -->
       <div class="game-ready">
+        <h1 id="game-title">Torre de Bloques</h1>
+        <div id="name-input-container">
+          <label for="player-name">Ingresa tu nombre:</label>
+          <input type="text" id="player-name" maxlength="15" placeholder="Tu nombre">
+        </div>
+        <div id="leaderboard">
+          <h3>Top 5 Mejores</h3>
+          <table id="ranking-table">
+            <tbody></tbody>
+          </table>
+        </div>
         <div id="start-button">Iniciar</div>
-        <div></div>
       </div>
     </div>
     <script src='https://codepen.io/ste-vg/pen/zBVaZw.js'></script>
